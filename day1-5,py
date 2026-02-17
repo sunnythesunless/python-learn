@@ -1,0 +1,47 @@
+def get_message_content(msg, default="No content"):
+    try:
+        return msg["content"]
+    except (KeyError, TypeError):
+        return default
+
+def safe_add_message(conversation, role, content):
+    if not isinstance(conversation, list):
+        raise TypeError("conversation must be a list")
+    
+    if not isinstance(role, str) or not isinstance(content, str):
+        raise ValueError("role and content must be strings")
+    
+    conversation.append({"role": role, "content": content})
+    return conversation
+
+# Test cases — run all of them
+history = [
+    {"role": "user", "content": "Hello"},
+    {"role": "assistant"},          # missing content
+    "not a dict",                   # bad item
+    {"role": "user", "text": "oops"} # wrong key
+]
+
+print("Safe content extraction:")
+for i, msg in enumerate(history):
+    content = get_message_content(msg, f"Missing in msg {i}")
+    print(f"Msg {i}: {content}")
+
+print("\nTrying safe add:")
+try:
+    safe_add_message(history, "assistant", "This should work")
+    print("Added successfully")
+except Exception as e:
+    print(f"Error: {e}")
+
+try:
+    safe_add_message("not a list", "user", "Crash test")
+except Exception as e:
+    print(f"Error caught: {e}")
+
+try:
+    safe_add_message(history, 123, "Bad role type")
+except Exception as e:
+    print(f"Error caught: {e}")
+
+print("\nFinal history length:", len(history))
